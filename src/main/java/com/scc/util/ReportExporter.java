@@ -1,4 +1,4 @@
-package com.scc.ui;
+package com.scc.util;
 
 import com.scc.model.EventReportRow;
 import java.io.BufferedWriter;

@@ -1,7 +1,7 @@
 package com.scc.ui;
 
+import com.scc.util.PasswordHasher;
 import com.scc.dao.EventDao;
-import com.scc.dao.PasswordHasher;
 import com.scc.dao.RegistrationDao;
 import com.scc.dao.UserDao;
 import com.scc.model.Event;

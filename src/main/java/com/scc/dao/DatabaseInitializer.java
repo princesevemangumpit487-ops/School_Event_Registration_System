@@ -1,16 +1,16 @@
 package com.scc.dao;
 
+import com.scc.util.PasswordHasher;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Makes sure all database tables exist before the menus start.
- * Main calls initialize() once at startup; it is safe to run on every launch
+ * Main calls initializeDatabase() once at startup; it is safe to run on every launch
  * because every statement uses CREATE ... IF NOT EXISTS.
  * It also seeds a default Admin account (username "admin") the first time the system runs,
  * and hashes any old plain-text passwords. Every later account is approved by an admin.
@@ -23,9 +23,9 @@ public class DatabaseInitializer {
     private static final String DEFAULT_ADMIN_NAME = "System Administrator";
     private static final String DEFAULT_ADMIN_CONTACT = "N/A";
 
-    public static void initialize() throws SQLException {
-        try (Connection conn = DatabaseConnection.getConnection(); Statement st = conn.createStatement()) {
-            st.execute("CREATE TABLE IF NOT EXISTS users ("
+    public static void initializeDatabase() throws SQLException {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            execute(conn, "CREATE TABLE IF NOT EXISTS users ("
                     + "user_id INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "full_name TEXT NOT NULL, "
                     + "contact_number TEXT NOT NULL, "
@@ -38,7 +38,7 @@ public class DatabaseInitializer {
                     + "student_number TEXT UNIQUE, "
                     + "course TEXT)");
 
-            st.execute("CREATE TABLE IF NOT EXISTS events ("
+            execute(conn, "CREATE TABLE IF NOT EXISTS events ("
                     + "event_id INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "event_name TEXT NOT NULL, "
                     + "event_date TEXT NOT NULL, "
@@ -46,7 +46,7 @@ public class DatabaseInitializer {
                     + "capacity INTEGER NOT NULL CHECK (capacity > 0), "
                     + "event_status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (event_status IN ('ACTIVE', 'REMOVED')))");
 
-            st.execute("CREATE TABLE IF NOT EXISTS registrations ("
+            execute(conn, "CREATE TABLE IF NOT EXISTS registrations ("
                     + "registration_id INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "student_id INTEGER NOT NULL REFERENCES users(user_id), "
                     + "event_id INTEGER NOT NULL REFERENCES events(event_id), "
@@ -55,10 +55,10 @@ public class DatabaseInitializer {
                     + "CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Cancelled')))");
 
             // A student cannot have two Pending/Approved registrations for the same event.
-            st.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_active_registration "
+            execute(conn, "CREATE UNIQUE INDEX IF NOT EXISTS ux_active_registration "
                     + "ON registrations (student_id, event_id) WHERE status IN ('Pending', 'Approved')");
 
-            st.execute("CREATE TABLE IF NOT EXISTS activity_logs ("
+            execute(conn, "CREATE TABLE IF NOT EXISTS activity_logs ("
                     + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + "user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, "
                     + "event_id INTEGER REFERENCES events(event_id), "
@@ -69,6 +69,13 @@ public class DatabaseInitializer {
 
             hashPlainTextPasswords(conn);
             seedDefaultAdmin(conn);
+        }
+    }
+
+    // Runs one schema statement through a PreparedStatement (no string concatenation of user input).
+    private static void execute(Connection conn, String sql) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.execute();
         }
     }
 
@@ -98,8 +105,8 @@ public class DatabaseInitializer {
     // the password stays the same, so those users can still log in with it.
     private static void hashPlainTextPasswords(Connection conn) throws SQLException {
         List<Object[]> toUpdate = new ArrayList<>();
-        try (Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery("SELECT user_id, password_hash FROM users")) {
+        try (PreparedStatement st = conn.prepareStatement("SELECT user_id, password_hash FROM users");
+             ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
                 String stored = rs.getString(2);
                 if (!PasswordHasher.isHashed(stored)) {

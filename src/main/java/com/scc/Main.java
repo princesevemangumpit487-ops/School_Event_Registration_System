@@ -16,7 +16,7 @@ public class Main {
     public static void main(String[] args) {
         // 1. Create the tables if they do not exist yet.
         try {
-            DatabaseInitializer.initialize();
+            DatabaseInitializer.initializeDatabase();
         } catch (SQLException e) {
             System.out.println("The database could not be prepared.");
             System.out.println("Make sure the sqlite-jdbc dependency is in pom.xml and Maven has finished loading.");

@@ -1,5 +1,6 @@
 package com.scc.dao;
 
+import com.scc.util.Permissions;
 import com.scc.model.Event;
 import com.scc.model.User;
 import java.sql.Connection;

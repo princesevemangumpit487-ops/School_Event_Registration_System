@@ -1,4 +1,4 @@
-package com.scc.dao;
+package com.scc.util;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;

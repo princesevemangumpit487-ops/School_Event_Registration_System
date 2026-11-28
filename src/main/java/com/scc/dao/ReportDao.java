@@ -1,11 +1,12 @@
 package com.scc.dao;
 
+import com.scc.util.Permissions;
 import com.scc.model.EventReportRow;
 import com.scc.model.User;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,8 +25,8 @@ public class ReportDao {
                 + "WHERE e.event_status = 'ACTIVE' GROUP BY e.event_id ORDER BY e.event_id";
         List<EventReportRow> rows = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
-             Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery(sql)) {
+             PreparedStatement st = conn.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
                 rows.add(new EventReportRow(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4),
                         rs.getInt(5), rs.getInt(6), rs.getInt(7), rs.getInt(8), rs.getInt(9)));
@@ -62,8 +63,8 @@ public class ReportDao {
     private List<String[]> rows(String sql, int columns) throws SQLException {
         List<String[]> result = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
-             Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery(sql)) {
+             PreparedStatement st = conn.prepareStatement(sql);
+             ResultSet rs = st.executeQuery()) {
             while (rs.next()) {
                 String[] row = new String[columns];
                 for (int i = 0; i < columns; i++) {

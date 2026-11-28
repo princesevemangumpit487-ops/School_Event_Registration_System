@@ -59,9 +59,9 @@ public class TablePrinter {
         }
 
         String border = border(widths);
-        System.out.println(border);
-        System.out.println(formatLine(headers, widths));
-        System.out.println(border);
+        System.out.printf("%s%n", border);
+        System.out.printf("%s%n", formatLine(headers, widths));
+        System.out.printf("%s%n", border);
         for (String[][] cells : wrapped) {
             int height = 1;
             for (String[] cell : cells) {
@@ -72,10 +72,10 @@ public class TablePrinter {
                 for (int c = 0; c < headers.length; c++) {
                     line[c] = i < cells[c].length ? cells[c][i] : "";
                 }
-                System.out.println(formatLine(line, widths));
+                System.out.printf("%s%n", formatLine(line, widths));
             }
         }
-        System.out.println(border);
+        System.out.printf("%s%n", border);
     }
 
     /** Prints a two-column "Field | Value" table for one record (details, profile, etc.). */

@@ -5,7 +5,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -31,8 +31,8 @@ public class DatabaseConnection {
     // Opens a new connection and turns on foreign-key checking (SQLite has it OFF by default).
     public static Connection getConnection() throws SQLException {
         Connection conn = DriverManager.getConnection(DB_URL);
-        try (Statement st = conn.createStatement()) {
-            st.execute("PRAGMA foreign_keys = ON");
+        try (PreparedStatement st = conn.prepareStatement("PRAGMA foreign_keys = ON")) {
+            st.execute();
         } catch (SQLException e) {
             conn.close();
             throw e;
@@ -47,8 +47,8 @@ public class DatabaseConnection {
 
     // Returns the ID of the row that was just inserted on this same connection.
     public static int lastInsertId(Connection conn) throws SQLException {
-        try (Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery("SELECT last_insert_rowid()")) {
+        try (PreparedStatement st = conn.prepareStatement("SELECT last_insert_rowid()");
+             ResultSet rs = st.executeQuery()) {
             rs.next();
             return rs.getInt(1);
         }
